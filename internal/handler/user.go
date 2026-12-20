@@ -17,22 +17,19 @@ func NewUserHandler(svc service.UserService) *UserHandler {
 	return &UserHandler{svc: svc}
 }
 
-type createUserRequest struct {
-}
-
 func (h *UserHandler) Create(c *gin.Context) {
 	var req model.User
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	err := h.svc.CreateUser(c.Request.Context(), req)
+	_, err := h.svc.CreateUser(c.Request.Context(), req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "cannot create user"})
 		return
 	}
 
-	c.JSON(http.StatusCreated, req)
+	c.JSON(http.StatusCreated, gin.H{"message": "user created"})
 }
 
 func (h *UserHandler) Update(c *gin.Context) {
@@ -63,7 +60,7 @@ func (h *UserHandler) GetByID(c *gin.Context) {
 	}
 	req, err := h.svc.GetUserByID(c.Request.Context(), id)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
 	}
 

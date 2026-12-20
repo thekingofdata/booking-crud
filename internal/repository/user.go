@@ -10,7 +10,9 @@ import (
 
 type User struct {
 	Id       int
+	Username string
 	Fullname string
+	Password string
 }
 
 type UserRepo struct {
@@ -21,17 +23,18 @@ func NewUserRepo(db *pgx.Conn) *UserRepo {
 	return &UserRepo{db: db}
 }
 
-func (r *UserRepo) Save(ctx context.Context, u User) error {
-	_, err := r.db.Exec(ctx, `INSERT INTO users (fullname) VALUES ($1)`, u.Fullname)
+func (r *UserRepo) Save(ctx context.Context, u User) (int, error) {
+	var id int
+	err := r.db.QueryRow(ctx, `INSERT INTO users (username, password) VALUES ($1, $2) RETURNING id`, u.Username, u.Password).Scan(&id)
 
-	return err
+	return id, err
 }
 
 var ErrUserNotFound = errors.New("user not found")
 
 func (r *UserRepo) GetByID(ctx context.Context, id int) (User, error) {
 	var user User
-	err := r.db.QueryRow(ctx, `SELECT * FROM users WHERE id = $1`, id).Scan(&user.Id, &user.Fullname)
+	err := r.db.QueryRow(ctx, `SELECT id, fullname FROM users WHERE id = $1`, id).Scan(&user.Id, &user.Fullname)
 
 	if errors.Is(err, pgx.ErrNoRows) {
 		return User{}, ErrUserNotFound
@@ -39,6 +42,21 @@ func (r *UserRepo) GetByID(ctx context.Context, id int) (User, error) {
 
 	if err != nil {
 		return User{}, fmt.Errorf("get user by id %d: %w", id, err)
+	}
+
+	return user, err
+}
+
+func (r *UserRepo) GetByUsername(ctx context.Context, username string) (User, error) {
+	var user User
+	err := r.db.QueryRow(ctx, `SELECT id, username, password FROM users WHERE username = $1`, username).Scan(&user.Id, &user.Username, &user.Password)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return User{}, ErrUserNotFound
+	}
+
+	if err != nil {
+		return User{}, fmt.Errorf("get user by username %d: %w", username, err)
 	}
 
 	return user, err

@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"os"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/joho/godotenv"
+	"github.com/thekingofdata/internal/auth"
+	"github.com/thekingofdata/internal/config"
 	"github.com/thekingofdata/internal/handler"
 	"github.com/thekingofdata/internal/repository"
 	"github.com/thekingofdata/internal/router"
@@ -15,11 +15,12 @@ import (
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil {
-		log.Fatalf("Unable to load .env file: %v", err)
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("config: %v", err)
 	}
 
-	db, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
+	db, err := pgx.Connect(context.Background(), cfg.DatabaseURL)
 	if err != nil {
 		log.Fatalf("Cannot to connect to database: %v", err)
 	}
@@ -27,11 +28,16 @@ func main() {
 
 	fmt.Println("Connection successfully!")
 
+	tm := auth.NewTokenManager(cfg.JWTSecret, cfg.JWTTTL)
+
 	userRepo := repository.NewUserRepo(db)
 	userService := service.NewUserService(userRepo)
-	userHandler := handler.NewUserHandler(*userService)
 
-	r := router.New(userHandler)
+	userHandler := handler.NewUserHandler(*userService)
+	authHandler := handler.NewAuthHandler(*userService, tm)
+
+	r := router.New(userHandler, authHandler, tm)
+
 	if err := r.Run(":8080"); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
