@@ -11,14 +11,16 @@ func ToUser(user model.User) repository.User {
 		Fullname: user.Fullname,
 		Username: user.Username,
 		Password: user.Password,
+		Role:     user.Role,
 	}
 }
 
-func ToDto(user repository.User) model.User {
+func ToUserDto(user repository.User) model.User {
 	return model.User{
 		ID:       user.Id,
 		Fullname: user.Fullname,
 		Username: user.Username,
 		Password: user.Password,
+		Role:     user.Role,
 	}
 }

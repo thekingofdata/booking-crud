@@ -13,6 +13,7 @@ type User struct {
 	Username string
 	Fullname string
 	Password string
+	Role     string
 }
 
 type UserRepo struct {

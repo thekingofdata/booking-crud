@@ -31,12 +31,15 @@ func main() {
 	tm := auth.NewTokenManager(cfg.JWTSecret, cfg.JWTTTL)
 
 	userRepo := repository.NewUserRepo(db)
+	chairRepo := repository.NewChairRepo(db)
 	userService := service.NewUserService(userRepo)
+	chairService := service.NewChairService(chairRepo)
 
 	userHandler := handler.NewUserHandler(*userService)
+	chairHandler := handler.NewChairHandler(*chairService)
 	authHandler := handler.NewAuthHandler(*userService, tm)
 
-	r := router.New(userHandler, authHandler, tm)
+	r := router.New(userHandler, chairHandler, authHandler, tm)
 
 	if err := r.Run(":8080"); err != nil {
 		log.Fatalf("server error: %v", err)

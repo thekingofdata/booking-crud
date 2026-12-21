@@ -30,7 +30,7 @@ func (us *UserService) Authenticate(ctx context.Context, username, password stri
 	if err != nil {
 		return model.User{}, err
 	}
-	resUser := mapper.ToDto(user)
+	resUser := mapper.ToUserDto(user)
 	return resUser, nil
 }
 
@@ -50,7 +50,7 @@ func (us *UserService) GetUserByID(ctx context.Context, id int) (model.User, err
 	if err != nil {
 		return model.User{}, err
 	}
-	dto := mapper.ToDto(user)
+	dto := mapper.ToUserDto(user)
 	return dto, nil
 }
 
@@ -61,7 +61,7 @@ func (us *UserService) UpdateUser(ctx context.Context, id int, user model.User) 
 		return model.User{}, err
 	}
 
-	user = mapper.ToDto(userRep)
+	user = mapper.ToUserDto(userRep)
 	return user, nil
 }
 
