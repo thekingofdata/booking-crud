@@ -7,5 +7,5 @@ migrate-down:
 migrate-up:
 	@goose -dir migrations postgres "${DATABASE_URL}" up
 
-run:
+run: migrate-up
 	@go run ./cmd
